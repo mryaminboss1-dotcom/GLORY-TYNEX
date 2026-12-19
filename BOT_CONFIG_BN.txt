@@ -1,0 +1,27 @@
+TYNEX GLORY VIP — BOT CONFIG (বাংলা)
+
+১) bot_token.txt
+   এখানে BotFather থেকে পাওয়া নতুন Bot Token এক লাইনে বসাবেন।
+   BOT_TOKEN= লিখবেন না; শুধু token লিখবেন।
+
+২) vp_link.txt
+   এখানে আপনার VP Link এক লাইনে বসাবেন।
+   Referral করতে না চাইলে এই লিংক দেখানো হবে।
+
+৩) যেগুলো আগে থেকেই কোডে সেট করা আছে:
+   Admin Telegram ID: 8017553129
+   Force Join:
+   https://t.me/MrYamimFF1M
+   https://t.me/MrTripleR10
+   https://t.me/TYNEX_OFFICIAL
+   https://t.me/MrTripleR_YT0
+
+৪) bot_token.txt এবং vp_link.txt অবশ্যই app.py-এর একই ফোল্ডারে থাকবে।
+
+৫) চালানোর কমান্ড:
+   python app.py
+
+নিরাপত্তা:
+   আগে চ্যাটে শেয়ার করা Bot Token প্রকাশিত হয়ে থাকতে পারে।
+   BotFather দিয়ে সেটি revoke করে নতুন token নিন এবং নতুন token শুধু
+   নিজের bot_token.txt ফাইলে বসান। Token কাউকে পাঠাবেন না।
