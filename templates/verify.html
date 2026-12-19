@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#04050a">
+<title>TYNEX GLORY (VIP) — Verify Device</title>
+<link rel="icon" href="/assets/favicon.png?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<link rel="stylesheet" href="/assets/tynex.css">
+<link rel="stylesheet" href="/assets/tynex-pro.css">
+<style>
+body{display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
+.stage{width:100%;max-width:420px}
+.card{padding:28px 22px 22px;border-radius:28px;animation:cardIn .7s var(--tx-ease) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+.head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-bottom:20px}
+.emblem{position:relative;width:104px;height:104px;display:grid;place-items:center;perspective:700px}
+.emblem:before{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle,rgba(255,184,40,.35),transparent 70%);filter:blur(14px);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6;transform:scale(1.1)}}
+.emblem img{position:relative;z-index:2;width:100%;height:100%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.head h1{margin:2px 0 0;font:900 22px/1.15 Orbitron,sans-serif;letter-spacing:2.5px;color:#fff}
+.head h1 b{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.head p{margin:0;color:#8f96ab;font-size:12.5px;line-height:1.5}
+
+.steps{display:grid;gap:10px;margin-bottom:16px}
+.st{display:flex;gap:12px;align-items:flex-start;padding:12px 13px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--tx-line)}
+.st .n{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 11px Orbitron,Inter;color:#2a1a00;background:var(--gold-grad);box-shadow:0 0 16px rgba(255,159,28,.4)}
+.st b{display:block;font-size:13px;color:#fff;margin-bottom:2px}
+.st span{font-size:11.5px;color:#8f96ab;line-height:1.45}
+.tg{width:100%;margin-bottom:6px;background:linear-gradient(120deg,#2aabee,#229ed9)!important;color:#fff!important;box-shadow:0 14px 34px rgba(34,158,217,.35)!important}
+.tg:after{display:none!important}
+.sep{display:flex;align-items:center;gap:12px;margin:16px 0 14px;color:#565c6e;font:700 10px Inter;letter-spacing:3px;text-transform:uppercase}
+.sep:before,.sep:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--tx-line),transparent)}
+.tx-field input{height:56px;border-radius:15px;font:700 16px JetBrains Mono,monospace!important;letter-spacing:.5px}
+.err{min-height:20px;text-align:center;margin:2px 0 8px;color:var(--tx-red);font-size:12.5px;font-weight:700}
+.err.ok{color:var(--tx-green)}
+.go{width:100%}
+.warn{margin-top:14px;padding:11px 13px;border-radius:14px;font-size:11.5px;line-height:1.55;color:#cfd3df;background:rgba(255,207,90,.07);border:1px solid rgba(255,207,90,.2)}
+.warn i{color:var(--tx-gold);margin-right:6px}
+</style>
+</head>
+<body>
+<div class="tx-layer stage">
+  <div class="tx-card card">
+    <div class="head">
+      <div class="emblem"><img src="/assets/tynex-badge.png" alt="TYNEX"></div>
+      <h1>DEVICE <b>VERIFY</b></h1>
+      <p>One quick check before you enter.<br>You only do this <b>once</b> on this device.</p>
+    </div>
+
+    <div class="steps">
+      <div class="st"><div class="n">1</div><div><b>Open the Telegram bot</b><span>Tap the button below and press <b>Start</b>.</span></div></div>
+      <div class="st"><div class="n">2</div><div><b>Tap “Get Verification Key”</b><span>The bot gives you a <b>Device Verification Key</b>.</span></div></div>
+      <div class="st"><div class="n">3</div><div><b>Paste the key here</b><span>It works one time on one device only.</span></div></div>
+    </div>
+
+    <a class="tx-btn tg" id="tg-link" href="https://t.me/TONNY_143_BOT?start=verify" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i> Open Telegram Bot</a>
+
+    <div class="sep">Enter key</div>
+
+    <form onsubmit="submitKey(event)" autocomplete="off">
+      <div class="tx-field"><i class="ic fa-solid fa-key"></i>
+        <input id="key" type="text" placeholder="Paste your key here" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" required></div>
+      <div id="err" class="err" role="alert"></div>
+      <button class="tx-btn go" id="go" type="submit"><i class="fa-solid fa-shield-check"></i> Verify device</button>
+    </form>
+
+    <div class="warn"><i class="fa-solid fa-circle-info"></i>This is a <b>device verification key</b>, not a coupon. Coupons are given separately inside the bot after you are verified.</div>
+  </div>
+</div>
+
+<script src="/assets/tynex-fx.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+async function j(url, body){
+  const r = await fetch(url, body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  return r.json();
+}
+function lsGet(){ try{ return localStorage.getItem("tx_dev") || ""; }catch(e){ return ""; } }
+function lsSet(v){ try{ localStorage.setItem("tx_dev", v); }catch(e){} }
+(async function(){
+  try{
+    const d = await j("/api/verify/info");
+    if(d.bot) $("tg-link").href = "https://t.me/" + d.bot + "?start=verify";
+    if(d.verified){ location.replace("/"); return; }
+    const saved = lsGet();                       // cookie wiped but device was verified before
+    if(saved){ const r = await j("/api/verify/restore", {device: saved}); if(r.ok){ location.replace("/"); } }
+  }catch(e){}
+})();
+async function submitKey(e){
+  e.preventDefault();
+  const err = $("err"), btn = $("go"); err.className = "err"; err.textContent = ""; btn.disabled = true;
+  try{
+    const d = await j("/api/verify/submit", {key: $("key").value.trim()});
+    if(d.ok){
+      if(d.device) lsSet(d.device);
+      err.className = "err ok"; err.textContent = "Verified ✓ Opening…";
+      setTimeout(() => location.replace("/"), 600); return;
+    }
+    err.textContent = d.error || "Verification failed";
+  }catch(ex){ err.textContent = "Network error"; }
+  btn.disabled = false;
+}
+</script>
+<script src="/assets/tynex-pro.js"></script>
+</body>
+</html>
