@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<title>TYNEX GLORY (VIP) — Admin Panel</title>
+<link rel="icon" href="/assets/favicon.png?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<link rel="stylesheet" href="/assets/tynex.css">
+<style>
+:root{--side:248px}
+body{padding-bottom:env(safe-area-inset-bottom)}
+button{font-family:inherit}
+.hidden{display:none!important}
+
+/* ---------- gate ---------- */
+#gate{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
+.gate-card{width:100%;max-width:390px;padding:34px 26px 26px;text-align:center;animation:pop .6s var(--tx-ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(26px) scale(.95) rotateX(10deg)}to{opacity:1;transform:none}}
+.gate-card img{width:78px;height:78px;margin-bottom:10px;animation:fl 5s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.gate-card h2{margin:0 0 4px;font:900 20px Orbitron;letter-spacing:3px}
+.gate-card p{margin:0 0 20px;color:var(--tx-muted);font-size:12.5px}
+.gate-card .tx-field{text-align:left}
+.err{min-height:18px;color:var(--tx-red);font-size:12.5px;font-weight:700;margin:2px 0 10px}
+
+/* ---------- app shell ---------- */
+#app{display:grid;grid-template-columns:var(--side) 1fr;min-height:100vh;min-height:100svh}
+.side{position:sticky;top:0;height:100vh;height:100svh;padding:22px 16px;display:flex;flex-direction:column;gap:6px;
+  background:linear-gradient(180deg,rgba(10,12,20,.9),rgba(5,6,10,.95));border-right:1px solid var(--tx-line);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 6px 18px;margin-bottom:6px;border-bottom:1px solid var(--tx-line)}
+.brand img{width:42px;height:42px}
+.brand b{display:block;font:900 15px Orbitron;letter-spacing:2px}
+.brand small{display:block;margin-top:5px}
+.nav{display:flex;flex-direction:column;gap:4px;overflow:auto}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 14px;border:1px solid transparent;border-radius:13px;background:transparent;color:#a5abbb;
+  font:700 13px Inter;letter-spacing:.4px;text-align:left;cursor:pointer;transition:.22s var(--tx-ease)}
+.nav button i{width:20px;text-align:center;font-size:15px}
+.nav button:hover{background:rgba(255,255,255,.05);color:#fff;transform:translateX(3px)}
+.nav button.on{color:#2a1a00;background:var(--tx-grad);box-shadow:0 10px 26px rgba(255,159,28,.3);transform:none}
+.nav .cnt{margin-left:auto;font:800 10px Inter;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.1);color:#fff}
+.nav button.on .cnt{background:rgba(42,26,0,.2);color:#2a1a00}
+.side .exit{margin-top:auto}
+
+.main{padding:26px clamp(14px,3vw,34px) 40px;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}
+.top h1{margin:0;font:900 clamp(20px,3vw,28px) Orbitron;letter-spacing:2px}
+.top .sub{color:var(--tx-muted);font-size:12.5px;margin-top:5px}
+.live{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;font:800 10.5px Inter;letter-spacing:1.5px;color:#9ff3cf;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--tx-green);box-shadow:0 0 0 0 rgba(52,211,153,.7);animation:lv 1.8s infinite}
+@keyframes lv{70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+
+.view{display:none;animation:vin .45s var(--tx-ease) both}
+.view.on{display:block}
+@keyframes vin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- widgets ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{padding:18px 18px 16px;border-radius:20px;transform-style:preserve-3d;transition:transform .3s var(--tx-ease),box-shadow .3s}
+.stat:hover{box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 30px rgba(255,207,90,.08)}
+.stat .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:17px;margin-bottom:14px;transform:translateZ(30px)}
+.stat .l{font:700 10.5px Inter;letter-spacing:1.6px;text-transform:uppercase;color:var(--tx-muted)}
+.stat .v{margin-top:6px;font:900 28px/1 Orbitron;letter-spacing:1px;transform:translateZ(20px)}
+.c-gold .ic{color:#2a1a00;background:var(--tx-grad);box-shadow:0 8px 22px rgba(255,159,28,.4)}
+.c-vio .ic{color:#fff;background:linear-gradient(135deg,#8b5cf6,#6d28d9);box-shadow:0 8px 22px rgba(139,92,246,.4)}
+.c-cya .ic{color:#04202a;background:linear-gradient(135deg,#67e8f9,#22d3ee);box-shadow:0 8px 22px rgba(34,211,238,.35)}
+.c-grn .ic{color:#032a1b;background:linear-gradient(135deg,#6ee7b7,#34d399);box-shadow:0 8px 22px rgba(52,211,153,.35)}
+.c-red .ic{color:#fff;background:linear-gradient(135deg,#fb7185,#e11d48);box-shadow:0 8px 22px rgba(251,113,133,.35)}
+
+.panel{padding:20px;border-radius:22px;margin-bottom:18px}
+.panel>h3{margin:0 0 4px;display:flex;align-items:center;gap:10px;font:800 14px Inter;letter-spacing:1.2px;text-transform:uppercase}
+.panel>h3 i{color:var(--tx-gold)}
+.panel>.hint{margin:0 0 16px;color:var(--tx-muted);font-size:12.5px;line-height:1.55}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tx-field label{display:block;margin:0 0 6px 2px;font:700 10.5px Inter;letter-spacing:1.4px;text-transform:uppercase;color:var(--tx-muted)}
+.tx-field.nl input,.tx-field.nl textarea{padding-left:16px}
+.tx-field textarea{min-height:96px;resize:vertical;padding-top:14px}
+.tx-btn.sm{min-height:38px;padding:0 14px;border-radius:11px;font-size:11px;letter-spacing:1px}
+.tx-btn.full{width:100%}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 14px}
+.chip{padding:8px 14px;border-radius:99px;border:1px solid var(--tx-line);background:rgba(255,255,255,.04);color:#cfd3df;font:800 11.5px Inter;cursor:pointer;transition:.2s}
+.chip:hover,.chip.on{color:#2a1a00;background:var(--tx-grad);border-color:transparent;box-shadow:0 6px 18px rgba(255,159,28,.3)}
+.msg{margin-top:12px;font-size:12.5px;font-weight:600;word-break:break-word}
+.msg.ok{color:var(--tx-green)}.msg.bad{color:var(--tx-red)}
+.codes{margin-top:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,.35);border:1px dashed var(--tx-line-gold);font:700 13px "JetBrains Mono",monospace;color:var(--tx-gold);line-height:1.9;word-break:break-all}
+
+/* ---------- tables / lists ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.toolbar .tx-field{margin:0;flex:1;min-width:200px}
+.toolbar .tx-field input{min-height:44px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.tbl{width:100%;overflow:auto;border-radius:16px;border:1px solid var(--tx-line);background:rgba(3,4,9,.5)}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th{padding:13px 14px;text-align:left;font:800 10px Inter;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx-muted);background:rgba(255,255,255,.03);white-space:nowrap}
+td{padding:13px 14px;border-top:1px solid var(--tx-line);font-size:13px;vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.025)}
+.mono{font-family:"JetBrains Mono",monospace;font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font:800 10px Inter;letter-spacing:.8px;text-transform:uppercase}
+.b-g{color:#9ff3cf;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3)}
+.b-y{color:#ffe29a;background:rgba(255,207,90,.12);border:1px solid rgba(255,207,90,.3)}
+.b-r{color:#fecdd3;background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.3)}
+.b-v{color:#ddd1ff;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.35)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--tx-line);background:rgba(255,255,255,.05);color:#d5d9e6;cursor:pointer;transition:.2s}
+.ib:hover{background:rgba(255,207,90,.14);border-color:var(--tx-line-gold);color:var(--tx-gold);transform:translateY(-1px)}
+.ib.d:hover{background:rgba(251,113,133,.16);border-color:rgba(251,113,133,.4);color:var(--tx-red)}
+.empty{padding:38px 12px;text-align:center;color:#626879}
+.empty i{display:block;font-size:30px;margin-bottom:10px;opacity:.5}
+
+.squad{padding:16px;border-radius:18px;margin-bottom:12px;background:rgba(255,255,255,.03);border:1px solid var(--tx-line);transition:.25s}
+.squad:hover{border-color:var(--tx-line-gold);transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.squad .h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.squad .t{font:800 14px Inter}
+.squad .m{margin-top:4px;color:var(--tx-muted);font-size:12px}
+.bots{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-top:12px}
+.bot{padding:9px 11px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--tx-line);font-size:11.5px}
+.bot b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bot span{color:var(--tx-muted)}
+
+.log{max-height:520px;overflow:auto;padding:10px 12px;border-radius:16px;background:#03040a;border:1px solid var(--tx-line);font:500 12px/1.7 "JetBrains Mono",monospace}
+.log div{padding:2px 0;white-space:pre-wrap;word-break:break-word;color:#aeb4c4}
+.log .t{color:#586078;margin-right:8px}
+.log .l-error{color:#ff8fa0}.log .l-success{color:#7ee8b8}.log .l-warning{color:#ffd98a}
+
+.slist{display:flex;flex-direction:column;gap:10px}
+.notice{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--tx-line)}
+.notice b{display:block;margin-bottom:3px}.notice span{color:var(--tx-muted);font-size:12.5px;line-height:1.5}
+
+/* ---------- toast + confirm ---------- */
+#toasts{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:90;display:flex;flex-direction:column;gap:10px;width:min(340px,calc(100vw - 32px))}
+.toast{padding:13px 16px;border-radius:14px;font:700 13px Inter;background:rgba(12,14,24,.96);border:1px solid var(--tx-line);box-shadow:0 18px 40px rgba(0,0,0,.6);display:flex;gap:10px;align-items:center;animation:ti .35s var(--tx-ease) both}
+.toast.ok{border-color:rgba(52,211,153,.5)}.toast.ok i{color:var(--tx-green)}.toast.bad{border-color:rgba(251,113,133,.5)}.toast.bad i{color:var(--tx-red)}
+@keyframes ti{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.mbg{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,3,7,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mbg.open{display:flex;animation:vin .25s ease both}
+.mbox{width:100%;max-width:380px;padding:24px;animation:pop .4s var(--tx-ease) both}
+.mbox h4{margin:0 0 8px;font:800 16px Inter}.mbox p{margin:0 0 18px;color:var(--tx-muted);font-size:13px;line-height:1.55}
+
+/* ---------- mobile ---------- */
+.tabbar{display:none}
+@media(max-width:900px){
+  #app{display:block}
+  .side{display:none}
+  .main{padding:16px 14px calc(96px + env(safe-area-inset-bottom))}
+  .tabbar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;gap:2px;padding:6px;border-radius:20px;overflow-x:auto;
+    background:rgba(10,12,20,.92);border:1px solid var(--tx-line-gold);box-shadow:0 18px 50px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);scrollbar-width:none}
+  .tabbar::-webkit-scrollbar{display:none}
+  .tabbar button{flex:1 0 auto;min-width:62px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border:0;border-radius:14px;background:transparent;color:#8d93a6;font:700 9.5px Inter;letter-spacing:.4px;cursor:pointer}
+  .tabbar button i{font-size:16px}
+  .tabbar button.on{color:#2a1a00;background:var(--tx-grad);box-shadow:0 8px 20px rgba(255,159,28,.35)}
+  .top .live{display:none}
+  .stat .v{font-size:22px}
+  .row2{grid-template-columns:1fr}
+  .mhead{display:flex!important}
+}
+.mhead{display:none;align-items:center;gap:10px;margin-bottom:14px}
+.mhead img{width:34px;height:34px}.mhead b{font:900 14px Orbitron;letter-spacing:2px}
+.mhead .exit{margin-left:auto}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tynex-pro.css">
+</head>
+<body>
+
+<!-- ======================= GATE ======================= -->
+<div id="gate" class="tx-layer hidden">
+  <div class="tx-card gate-card">
+    <img class="tx-logo" src="/assets/tynex-badge.png" alt="TYNEX">
+    <h2>ADMIN ACCESS</h2>
+    <p>TYNEX OFFICIAL · GLORY (VIP)</p>
+    <form onsubmit="gateLogin(event)">
+      <div class="tx-field"><i class="ic fa-solid fa-key"></i>
+        <input id="gate-pw" type="password" placeholder="Admin password" autocomplete="off" required></div>
+      <div id="gate-err" class="err"></div>
+      <button class="tx-btn full" type="submit"><i class="fa-solid fa-unlock"></i> Unlock</button>
+    </form>
+    <p style="margin:16px 0 0"><a href="/" style="color:var(--tx-muted);font-size:12px;text-decoration:none"><i class="fa-solid fa-arrow-left"></i> Back to login</a></p>
+  </div>
+</div>
+
+<!-- ======================= APP ======================= -->
+<div id="app" class="tx-layer hidden">
+  <aside class="side">
+    <div class="brand"><img class="tx-logo" src="/assets/tynex-badge.png" alt="">
+      <div><b>TYNEX</b><span class="tx-vip" style="margin-top:6px"><i class="fa-solid fa-crown"></i>ADMIN</span></div></div>
+    <nav class="nav" id="nav"></nav>
+    <button class="tx-btn ghost sm exit" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Exit</button>
+  </aside>
+
+  <main class="main">
+    <div class="mhead"><img class="tx-logo" src="/assets/tynex-badge.png" alt=""><b>TYNEX</b><span class="tx-vip"><i class="fa-solid fa-crown"></i>ADMIN</span>
+      <button class="tx-btn ghost sm exit" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i></button></div>
+    <div class="top">
+      <div><h1 id="v-title">Overview</h1><div class="sub" id="v-sub">TYNEX GLORY (VIP) · Master control room</div></div>
+      <span class="live"><i></i>LIVE</span>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section class="view on" id="view-overview">
+      <div class="stats" id="stats"></div>
+      <div class="panel tx-card">
+        <h3><i class="fa-solid fa-bolt"></i>Quick controls</h3>
+        <p class="hint">Control every squad with one tap.</p>
+        <div class="seg">
+          <button class="tx-btn sm" onclick="bulk('sync_guilds')"><i class="fa-solid fa-arrows-rotate"></i>Sync guilds</button>
+          <button class="tx-btn sm ghost" onclick="bulk('resume_all')"><i class="fa-solid fa-play"></i>Resume all</button>
+          <button class="tx-btn sm ghost" onclick="bulk('pause_all')"><i class="fa-solid fa-pause"></i>Pause all</button>
+          <button class="tx-btn sm ghost" onclick="bulk('restart_all')"><i class="fa-solid fa-rotate"></i>Restart all</button>
+          <button class="tx-btn sm danger" onclick="bulk('clear_logs')"><i class="fa-solid fa-broom"></i>Clear logs</button>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="panel tx-card"><h3><i class="fa-solid fa-server"></i>Active squads</h3><p class="hint">Latest running squads.</p><div id="ov-squads"></div></div>
+        <div class="panel tx-card"><h3><i class="fa-solid fa-terminal"></i>Latest logs</h3><p class="hint">Live engine output.</p><div class="log" id="ov-logs" style="max-height:300px"></div></div>
+      </div>
+    </section>
+
+    <!-- COUPONS -->
+    <section class="view" id="view-coupons">
+      <div class="grid2">
+        <div class="panel tx-card">
+          <h3><i class="fa-solid fa-ticket"></i>Create coupons</h3>
+          <p class="hint"><b style="color:var(--tx-gold)">1 coin = 1 squad (4 bots).</b> Users start with 0 coins and get coins only by redeeming a coupon.</p>
+          <div class="presets" id="presets"></div>
+          <div class="row2">
+            <div class="tx-field nl"><label>Coins each</label><input id="cp-credits" type="number" min="1" max="10000" value="1"></div>
+            <div class="tx-field nl"><label>Quantity (1-20)</label><input id="cp-count" type="number" min="1" max="20" value="1"></div>
+          </div>
+          <button class="tx-btn full" onclick="createCoupon()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate</button>
+          <div id="cp-out"></div>
+          <div class="upl-box">
+            <h3 style="margin:0 0 4px;font:800 12px Inter;letter-spacing:1.2px;text-transform:uppercase"><i class="fa-solid fa-file-arrow-up" style="color:var(--tx-gold)"></i> Upload coupon.txt</h3>
+            <p class="hint" style="margin:0 0 10px">Any format (e.g. <b>TYNEX-OFC-87UO7</b>), one per line or JSON. Uploaded coupons can be handed out by the Telegram bot.</p>
+            <div class="row2">
+              <div class="tx-field nl"><label>Coins each</label><input id="cp-up-credits" type="number" min="1" value="1"></div>
+              <div style="align-self:end;margin-bottom:13px"><button class="chip on" id="cp-up-pool" type="button" onclick="this.classList.toggle('on');this.textContent='Give via bot: '+(this.classList.contains('on')?'ON':'OFF')">Give via bot: ON</button></div>
+            </div>
+            <label class="upl"><input type="file" accept=".txt,.json,.csv,text/plain,application/json" onchange="cpUpload(this)"><i class="fa-solid fa-file-arrow-up"></i> Choose coupon.txt / coupon.json</label>
+            <div id="cp-up-msg"></div>
+          </div>
+        </div>
+        <div class="panel tx-card">
+          <h3><i class="fa-solid fa-coins"></i>Give coins directly</h3>
+          <p class="hint">Add coins to a user account without a coupon.</p>
+          <div class="tx-field nl"><label>Username</label><input id="ac-user" type="text" placeholder="username" autocapitalize="none"></div>
+          <div class="tx-field nl"><label>Coins</label><input id="ac-amt" type="number" value="1"></div>
+          <button class="tx-btn full" onclick="addCredits()"><i class="fa-solid fa-plus"></i> Add coins</button>
+          <div id="ac-msg"></div>
+        </div>
+      </div>
+      <div class="panel tx-card">
+        <div class="toolbar">
+          <h3 style="margin:0"><i class="fa-solid fa-list"></i>All coupons</h3>
+          <div class="seg">
+            <button class="chip on" data-cf="all" onclick="setCF('all',this)">All</button>
+            <button class="chip" data-cf="unused" onclick="setCF('unused',this)">Unused</button>
+            <button class="chip" data-cf="used" onclick="setCF('used',this)">Used</button>
+            <button class="tx-btn sm ghost" onclick="copyUnused()"><i class="fa-regular fa-copy"></i>Copy unused</button>
+            <button class="tx-btn sm danger" onclick="clearUsed()"><i class="fa-solid fa-trash"></i>Clear used</button>
+          </div>
+        </div>
+        <div class="tbl"><table><thead><tr><th>Code</th><th>Coins</th><th>Status</th><th>Used by</th><th></th></tr></thead><tbody id="cp-body"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- USERS -->
+    <section class="view" id="view-users">
+      <div class="panel tx-card">
+        <div class="toolbar">
+          <div class="tx-field"><i class="ic fa-solid fa-magnifying-glass"></i><input id="u-q" type="search" placeholder="Search users…" oninput="renderUsers()"></div>
+          <button class="tx-btn sm" onclick="toggleNewUser()"><i class="fa-solid fa-user-plus"></i>New user</button>
+        </div>
+        <div id="nu" class="hidden" style="margin-bottom:16px;padding:14px;border-radius:16px;border:1px dashed var(--tx-line-gold);background:rgba(255,207,90,.04)">
+          <div class="row2">
+            <div class="tx-field nl"><label>Username</label><input id="nu-u" type="text" autocapitalize="none"></div>
+            <div class="tx-field nl"><label>Password</label><input id="nu-p" type="text"></div>
+          </div>
+          <div class="tx-field nl"><label>Starting coins (default 0)</label><input id="nu-c" type="number" min="0" value="0"></div>
+          <button class="tx-btn full" onclick="createUser()"><i class="fa-solid fa-check"></i> Create user</button>
+          <div id="nu-msg"></div>
+        </div>
+        <div class="tbl"><table><thead><tr><th>User</th><th>Coins</th><th>Launches</th><th>Joined</th><th></th></tr></thead><tbody id="u-body"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- SQUADS -->
+    <section class="view" id="view-squads">
+      <div class="panel tx-card">
+        <h3><i class="fa-solid fa-server"></i>Live squads &amp; guild control</h3>
+        <p class="hint">Pause, resume, restart or delete any squad.</p>
+        <div id="squads"></div>
+      </div>
+    </section>
+
+    <!-- NOTICES -->
+    <section class="view" id="view-notices">
+      <div class="grid2">
+        <div class="panel tx-card">
+          <h3><i class="fa-solid fa-bullhorn"></i>Post a notice</h3>
+          <p class="hint">Shown to every user when they open the dashboard.</p>
+          <div class="tx-field nl"><label>Title</label><input id="nt-title" type="text" placeholder="Important update"></div>
+          <div class="tx-field nl"><label>Message</label><textarea id="nt-msg" placeholder="Write your message…"></textarea></div>
+          <button class="tx-btn full" onclick="createNotice()"><i class="fa-solid fa-paper-plane"></i> Publish</button>
+          <div id="nt-msg-out"></div>
+        </div>
+        <div class="panel tx-card"><h3><i class="fa-solid fa-list"></i>Active notices</h3><p class="hint">Remove a notice to hide it.</p><div class="slist" id="notices"></div></div>
+      </div>
+    </section>
+
+    <!-- ENGINE -->
+    <section class="view" id="view-engine">
+      <div class="panel tx-card">
+        <h3><i class="fa-solid fa-sliders"></i>Engine live tuning</h3>
+        <p class="hint">Applied instantly, no restart. Set parallel matches to <b>0</b> for unlimited.</p>
+        <div class="row2">
+          <div class="tx-field nl"><label>Max parallel matches</label><input id="eng-conc" type="number" min="0" max="100"></div>
+          <div class="tx-field nl"><label>Match idle timeout (s)</label><input id="eng-idle" type="number" min="8" max="300"></div>
+          <div class="tx-field nl"><label>Search timeout (s)</label><input id="eng-search" type="number" min="15" max="180"></div>
+          <div class="tx-field nl"><label>Token cache TTL (s)</label><input id="eng-ttl" type="number" min="300" max="43200"></div>
+        </div>
+        <div class="tx-field nl"><label>New match delay (s)</label><input id="eng-delay" type="number" min="0" max="60" step="0.5"></div>
+        <button class="tx-btn full" onclick="saveEngine()"><i class="fa-solid fa-check"></i> Apply live</button>
+        <div id="eng-msg"></div>
+      </div>
+    </section>
+
+    <!-- LOGS -->
+    <section class="view" id="view-logs">
+      <div class="panel tx-card">
+        <div class="toolbar">
+          <h3 style="margin:0"><i class="fa-solid fa-terminal"></i>Live console</h3>
+          <div class="seg">
+            <button class="chip on" data-lf="all" onclick="setLF('all',this)">All</button>
+            <button class="chip" data-lf="match" onclick="setLF('match',this)">Matches</button>
+            <button class="chip" data-lf="error" onclick="setLF('error',this)">Errors</button>
+          </div>
+        </div>
+        <div class="log" id="logs"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <!-- VERIFY (device keys + telegram bot) -->
+    <section class="view" id="view-verify">
+      <div class="stats" id="vf-stats"></div>
+      <div class="grid2">
+        <div class="panel tx-card">
+          <h3><i class="fa-solid fa-key"></i>Add / generate keys</h3>
+          <p class="hint">Keys live in <b>token.txt</b>. When the Telegram bot gives a key to a user it is removed from the pool. A key works once, on one device, then it is deleted.</p>
+          <div class="tx-field nl"><label>Paste keys (one per line)</label><textarea id="vf-paste" rows="3" placeholder="TYNEX-KEY-966O7T&#10;TYNEX-KEY-96O87T"></textarea></div>
+          <button class="tx-btn full ghost" onclick="vfAdd()"><i class="fa-solid fa-plus"></i> Add keys</button>
+          <label class="upl"><input type="file" accept=".txt,.json,.csv,text/plain,application/json" onchange="vfUpload(this)"><i class="fa-solid fa-file-arrow-up"></i> Upload key.txt / key.json</label>
+          <p class="hint" style="margin:8px 0 0">Any format works (<b>TYNEX-KEY-966O7T</b>, or anything you like). One key per line, or a JSON list.</p>
+          <div class="row2" style="margin-top:12px">
+            <div class="tx-field nl"><label>Generate how many (1-500)</label><input id="vf-gen" type="number" min="1" max="500" value="20"></div>
+            <button class="tx-btn" style="align-self:end" onclick="vfGen()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate</button>
+          </div>
+          <div id="vf-msg"></div>
+        </div>
+        <div class="panel tx-card">
+          <h3><i class="fa-brands fa-telegram"></i>Telegram bot &amp; rules</h3>
+          <p class="hint" id="vf-bot">…</p>
+          <div class="tx-field nl"><label>Bot token (from @BotFather)</label><input id="vf-token" type="password" placeholder="leave empty to keep current" autocomplete="off"></div>
+          <div class="row2">
+            <div class="tx-field nl"><label>Bot username</label><input id="vf-user" type="text" autocapitalize="none"></div>
+            <div class="tx-field nl"><label>Website URL (optional)</label><input id="vf-site" type="text" placeholder="https://..." autocapitalize="none"></div>
+          </div>
+          <div class="row2">
+            <div class="tx-field nl"><label>Coins per coupon</label><input id="vf-cc" type="number" min="1" value="1"></div>
+            <div class="tx-field nl"><label>Coupons / user / day</label><input id="vf-cl" type="number" min="1" value="1"></div>
+          </div>
+          <div class="seg" style="margin:4px 0 12px">
+            <button class="chip" id="vf-req" onclick="vfToggle('vf-req')">Gate: ON</button>
+            <button class="chip" id="vf-ce" onclick="vfToggle('vf-ce')">Bot coupons: ON</button>
+            <button class="chip" id="vf-ag" onclick="vfToggle('vf-ag')">Auto-make coupons: ON</button>
+          </div>
+          <button class="tx-btn full" onclick="vfSave()"><i class="fa-solid fa-floppy-disk"></i> Save settings</button>
+        </div>
+      </div>
+      <div class="panel tx-card">
+        <h3><i class="fa-solid fa-boxes-stacked"></i>Available keys <span id="vf-n1" class="chip" style="cursor:default"></span></h3>
+        <p class="hint">Not yet taken by anyone.</p>
+        <div class="tbl"><table><thead><tr><th>Key</th><th></th></tr></thead><tbody id="vf-av"></tbody></table></div>
+      </div>
+      <div class="panel tx-card">
+        <h3><i class="fa-solid fa-paper-plane"></i>Issued by bot (waiting to be used)</h3>
+        <div class="tbl"><table><thead><tr><th>Key</th><th>Telegram</th><th>When</th><th></th></tr></thead><tbody id="vf-is"></tbody></table></div>
+      </div>
+      <div class="panel tx-card">
+        <h3><i class="fa-solid fa-mobile-screen"></i>Verified devices</h3>
+        <p class="hint">Revoke a device to make it verify again.</p>
+        <div class="tbl"><table><thead><tr><th>Device</th><th>Telegram</th><th>IP</th><th>When</th><th></th></tr></thead><tbody id="vf-dv"></tbody></table></div>
+      </div>
+      <div class="panel tx-card">
+        <h3><i class="fa-solid fa-users"></i>Telegram users</h3>
+        <p class="hint">Reset lets a user receive a fresh key.</p>
+        <div class="tbl"><table><thead><tr><th>User</th><th>Verified</th><th>Coupons today</th><th></th></tr></thead><tbody id="vf-tg"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-history">
+      <div class="panel tx-card">
+        <h3><i class="fa-solid fa-clock-rotate-left"></i>Launch history</h3>
+        <p class="hint">Every squad launched by users.</p>
+        <div class="tbl"><table><thead><tr><th>User</th><th>Guild ID</th><th>Region</th><th>Bots</th><th>When</th></tr></thead><tbody id="h-body"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar tx-layer hidden" id="tabbar"></nav>
+<div id="toasts"></div>
+<div class="mbg" id="cbg"><div class="tx-card mbox"><h4 id="c-t">Are you sure?</h4><p id="c-m"></p>
+  <div class="row2"><button class="tx-btn ghost" onclick="cdone(false)">Cancel</button><button class="tx-btn" id="c-ok" onclick="cdone(true)">Confirm</button></div></div></div>
+<div class="mbg" id="pbg"><div class="tx-card mbox"><h4 id="p-t">Input</h4><p id="p-m"></p>
+  <div class="tx-field nl"><input id="p-i" type="text"></div>
+  <div class="row2"><button class="tx-btn ghost" onclick="pdone(null)">Cancel</button><button class="tx-btn" onclick="pdone(document.getElementById('p-i').value)">OK</button></div></div></div>
+
+<script src="/assets/tynex-fx.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = n => Number(n || 0).toLocaleString();
+const ago = t => { if(!t) return "—"; const d = new Date(t*1000); return d.toLocaleDateString(undefined,{day:"2-digit",month:"short"}) + " " + d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); };
+async function api(url, body){
+  const o = body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)};
+  const r = await fetch(url, o); return r.json();
+}
+function toast(t, ok = true){
+  const d = document.createElement("div"); d.className = "toast " + (ok ? "ok" : "bad");
+  d.innerHTML = '<i class="fa-solid ' + (ok ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i><span>' + esc(t) + '</span>';
+  $("toasts").appendChild(d); setTimeout(() => { d.style.opacity = 0; d.style.transition = ".3s"; setTimeout(() => d.remove(), 300); }, 3200);
+}
+function setMsg(id, text, ok){ $(id).innerHTML = '<div class="msg ' + (ok ? "ok" : "bad") + '">' + esc(text) + '</div>'; }
+let _cres = null;
+function confirmBox(title, msg, okText, danger){ $("c-t").textContent = title; $("c-m").textContent = msg; $("c-ok").innerHTML = okText || "Confirm"; $("c-ok").className = "tx-btn" + (danger ? " danger" : ""); $("cbg").classList.add("open"); return new Promise(r => _cres = r); }
+function cdone(v){ $("cbg").classList.remove("open"); if(_cres){ _cres(v); _cres = null; } }
+let _pres = null;
+function promptBox(title, msg){ $("p-t").textContent = title; $("p-m").textContent = msg; $("p-i").value = ""; $("pbg").classList.add("open"); setTimeout(() => $("p-i").focus(), 60); return new Promise(r => _pres = r); }
+function pdone(v){ $("pbg").classList.remove("open"); if(_pres){ _pres(v); _pres = null; } }
+
+/* ---------------- navigation ---------------- */
+const VIEWS = [
+  ["overview","Overview","fa-chart-pie","Master control room"],
+  ["coupons","Coupons","fa-ticket","Create coupons & give coins"],
+  ["verify","Verify","fa-shield-halved","Device keys & Telegram bot"],
+  ["users","Users","fa-users","Manage accounts and coins"],
+  ["squads","Squads","fa-server","Live squads & guild control"],
+  ["notices","Notices","fa-bullhorn","Site-wide announcements"],
+  ["engine","Engine","fa-sliders","Live engine tuning"],
+  ["logs","Logs","fa-terminal","Live console"],
+  ["history","History","fa-clock-rotate-left","All launches"]
+];
+let cur = "overview";
+function buildNav(){
+  $("nav").innerHTML = VIEWS.map(v => '<button data-v="' + v[0] + '" onclick="go(\'' + v[0] + '\')"><i class="fa-solid ' + v[2] + '"></i>' + v[1] + (v[0]==="squads" ? '<span class="cnt" id="n-sq">0</span>' : '') + '</button>').join("");
+  $("tabbar").innerHTML = VIEWS.map(v => '<button data-v="' + v[0] + '" onclick="go(\'' + v[0] + '\')"><i class="fa-solid ' + v[2] + '"></i>' + v[1] + '</button>').join("");
+}
+function go(v){
+  cur = v;
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "view-" + v));
+  document.querySelectorAll("[data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  const m = VIEWS.find(x => x[0] === v); $("v-title").textContent = m[1]; $("v-sub").textContent = "TYNEX GLORY (VIP) · " + m[3];
+  window.scrollTo({top:0, behavior:"smooth"}); refresh(true);
+}
+
+/* ---------------- auth ---------------- */
+async function boot(){
+  buildNav();
+  let ok = false;
+  try{ const d = await api("/api/admin/stats"); ok = d.ok; if(ok) renderStats(d); }catch(e){}
+  if(ok) enter(); else { $("gate").classList.remove("hidden"); setTimeout(() => $("gate-pw").focus(), 80); }
+}
+function enter(){
+  $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); $("tabbar").classList.remove("hidden");
+  presets(); go("overview"); setInterval(() => { if(!document.hidden) refresh(false); }, 5000);
+}
+async function gateLogin(e){
+  e.preventDefault(); $("gate-err").textContent = "";
+  const d = await api("/api/admin/login", {password: $("gate-pw").value});
+  if(d.ok){ enter(); } else $("gate-err").textContent = d.error || "Wrong password";
+}
+async function logout(){ await api("/api/auth/logout", {}); location.href = "/"; }
+
+/* ---------------- data ---------------- */
+function animate(el, to){
+  const from = Number(el.dataset.n || 0); el.dataset.n = to; if(from === to){ el.textContent = num(to); return; }
+  const t0 = performance.now(), dur = 700;
+  (function step(t){ const p = Math.min(1,(t - t0)/dur), e = 1 - Math.pow(1 - p, 3); el.textContent = num(Math.round(from + (to - from)*e)); if(p < 1) requestAnimationFrame(step); })(t0);
+}
+const STAT_DEF = [
+  ["users","Users","fa-users","c-gold","total_users"],
+  ["coins","Coins in wallets","fa-coins","c-vio","total_credits"],
+  ["spent","Squads launched","fa-rocket","c-cya","total_spent"],
+  ["bots","Bots online","fa-robot","c-grn","online_bots"],
+  ["matches","Live matches","fa-gamepad","c-red","active_matches"],
+  ["glory","Live glory","fa-trophy","c-gold","total_glory"],
+  ["coupons","Coupons","fa-ticket","c-vio","total_coupons"],
+  ["played","Matches played","fa-flag-checkered","c-cya","total_matches"]
+];
+function renderStats(d){
+  if(!$("stats").children.length){
+    $("stats").innerHTML = STAT_DEF.map(s => '<div class="stat tx-card ' + s[3] + '" data-tilt="10"><div class="ic"><i class="fa-solid ' + s[2] + '"></i></div><div class="l">' + s[1] + '</div><div class="v" id="s-' + s[0] + '">0</div></div>').join("");
+    if(window.TXFX) $("stats").querySelectorAll("[data-tilt]").forEach(el => TXFX.tilt(el, 10));
+  }
+  STAT_DEF.forEach(s => animate($("s-" + s[0]), Number(d[s[4]] || 0)));
+}
+function statusBadge(t){
+  const paused = (t.bots_live || []).length && t.bots_live.every(b => b.is_paused);
+  if(paused) return '<span class="badge b-y">Paused</span>';
+  if((t.active_matches || 0) > 0) return '<span class="badge b-g">In match</span>';
+  if((t.alive_bots || 0) > 0) return '<span class="badge b-v">Searching</span>';
+  return '<span class="badge b-r">Offline</span>';
+}
+let teams = [];
+function squadHTML(t, full){
+  const gid = esc(t.group_id);
+  const bots = full ? '<div class="bots">' + (t.bots_live || []).map(b => '<div class="bot"><b>' + esc(b.nickname) + '</b><span>' + esc(b.status) + ' · ' + num(b.matches_played) + ' matches</span></div>').join("") + '</div>' : "";
+  const acts = full ? '<div class="acts"><button class="ib" title="Pause" onclick="teamAct(\'' + gid + '\',\'pause\')"><i class="fa-solid fa-pause"></i></button><button class="ib" title="Resume" onclick="teamAct(\'' + gid + '\',\'resume\')"><i class="fa-solid fa-play"></i></button><button class="ib" title="Restart" onclick="teamAct(\'' + gid + '\',\'restart\')"><i class="fa-solid fa-rotate"></i></button><button class="ib d" title="Delete" onclick="teamDel(\'' + gid + '\')"><i class="fa-solid fa-trash"></i></button></div>' : "";
+  return '<div class="squad"><div class="h"><div><div class="t">' + esc(t.clan_name || ("Guild " + t.clan_id)) + '</div><div class="m">ID ' + esc(t.clan_id) + ' · ' + esc(t.region) + ' · ' + (t.alive_bots||0) + '/' + (t.count||4) + ' bots · ' + num(t.matches_played) + ' matches · glory ' + num(t.group_glory) + '</div></div><div style="display:flex;gap:10px;align-items:center">' + statusBadge(t) + acts + '</div></div>' + bots + '</div>';
+}
+function renderSquads(){
+  $("n-sq").textContent = teams.length;
+  $("squads").innerHTML = teams.length ? teams.map(t => squadHTML(t, true)).join("") : '<div class="empty"><i class="fa-solid fa-server"></i>No squads running</div>';
+  $("ov-squads").innerHTML = teams.length ? teams.slice(0,4).map(t => squadHTML(t, false)).join("") : '<div class="empty"><i class="fa-solid fa-server"></i>No squads running</div>';
+}
+async function teamAct(gid, action){ await api("/api/team/action", {group_id: gid, action}); toast("Squad " + action + " sent"); loadSquads(); }
+async function teamDel(gid){ if(!await confirmBox("Delete squad?", "This stops all 4 bots and removes the squad permanently.", "Delete", true)) return; await api("/api/team/delete", {group_id: gid}); toast("Squad deleted"); loadSquads(); }
+async function loadSquads(){ try{ const d = await api("/api/admin/squads"); if(d.ok){ teams = d.teams || []; renderSquads(); } }catch(e){} }
+
+let logs = [], LF = "all";
+function setLF(f, b){ LF = f; document.querySelectorAll("[data-lf]").forEach(x => x.classList.toggle("on", x === b)); renderLogs(); }
+function logLine(l){ return '<div class="l-' + esc(l.level) + '"><span class="t">' + esc(l.time) + '</span>' + esc(l.message) + '</div>'; }
+function renderLogs(){
+  const f = logs.filter(l => LF === "all" || (LF === "error" ? l.level === "error" : /match/i.test(l.message)));
+  const box = $("logs"), near = box.scrollTop + box.clientHeight >= box.scrollHeight - 40;
+  box.innerHTML = f.length ? f.map(logLine).join("") : '<div class="empty"><i class="fa-solid fa-terminal"></i>No logs</div>';
+  if(near) box.scrollTop = box.scrollHeight;
+  $("ov-logs").innerHTML = logs.slice(-14).map(logLine).join("") || '<div class="empty"><i class="fa-solid fa-terminal"></i>No logs</div>';
+}
+async function loadLogs(){ try{ const d = await api("/api/admin/logs"); if(d.ok){ logs = d.logs || []; renderLogs(); } }catch(e){} }
+
+let coupons = [], CF = "all";
+function setCF(f, b){ CF = f; document.querySelectorAll("[data-cf]").forEach(x => x.classList.toggle("on", x === b)); renderCoupons(); }
+function renderCoupons(){
+  const f = coupons.filter(c => CF === "all" || (CF === "used" ? c.used_by : !c.used_by));
+  $("cp-body").innerHTML = f.length ? f.map(c => '<tr><td class="mono" style="color:var(--tx-gold)">' + esc(c.code) + '</td><td class="mono">' + num(c.credits) + '</td><td>' + (c.used_by ? '<span class="badge b-r">Used</span>' : '<span class="badge b-g">Available</span>') + '</td><td>' + (c.used_by ? esc(c.used_by) : "—") + '</td><td><div class="acts"><button class="ib" title="Copy" onclick="copyText(\'' + esc(c.code) + '\')"><i class="fa-regular fa-copy"></i></button><button class="ib d" title="Delete" onclick="delCoupon(\'' + esc(c.code) + '\')"><i class="fa-solid fa-trash"></i></button></div></td></tr>').join("") : '<tr><td colspan="5"><div class="empty"><i class="fa-solid fa-ticket"></i>No coupons</div></td></tr>';
+}
+async function loadCoupons(){ try{ const d = await api("/api/admin/coupons"); if(d.ok){ coupons = d.coupons || []; renderCoupons(); } }catch(e){} }
+function copyText(t){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Copied")).catch(() => { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand("copy"); toast("Copied"); }catch(e){ toast("Copy failed", false); } a.remove(); }); }
+function copyUnused(){ const u = coupons.filter(c => !c.used_by).map(c => c.code); if(!u.length) return toast("No unused coupons", false); copyText(u.join("\n")); }
+function presets(){ $("presets").innerHTML = [1,5,10,25,50].map(n => '<button class="chip" onclick="document.getElementById(\'cp-credits\').value=' + n + ';document.querySelectorAll(\'#presets .chip\').forEach(x=>x.classList.toggle(\'on\',x===this))">' + n + ' coin' + (n>1?'s':'') + '</button>').join(""); }
+async function createCoupon(){
+  const credits = Number($("cp-credits").value), count = Number($("cp-count").value);
+  if(!(credits >= 1)) return toast("Enter coins (min 1)", false);
+  const d = await api("/api/admin/coupon/create", {credits, count});
+  if(d.ok){ $("cp-out").innerHTML = '<div class="codes">' + d.codes.map(esc).join("<br>") + '</div><button class="tx-btn sm ghost" style="margin-top:10px" onclick="copyText(\'' + d.codes.join("\\n") + '\')"><i class="fa-regular fa-copy"></i> Copy all</button>'; toast(d.codes.length + " coupon(s) created"); loadCoupons(); }
+  else toast(d.error || "Failed", false);
+}
+async function delCoupon(code){ if(!await confirmBox("Delete coupon?", code, "Delete", true)) return; const d = await api("/api/admin/coupon/delete", {code}); d.ok ? (toast("Deleted"), loadCoupons()) : toast(d.error || "Failed", false); }
+async function clearUsed(){ if(!await confirmBox("Clear used coupons?", "All redeemed coupons will be removed from the list.", "Clear", true)) return; const d = await api("/api/admin/coupon/delete", {mode:"used"}); toast((d.removed || 0) + " removed"); loadCoupons(); }
+async function addCredits(){
+  const username = $("ac-user").value.trim().toLowerCase(), amount = Number($("ac-amt").value);
+  if(!username || !amount) return setMsg("ac-msg", "Enter username and coins", false);
+  const d = await api("/api/admin/credits/add", {username, amount});
+  d.ok ? (setMsg("ac-msg", "Done · new balance " + num(d.new_balance) + " coins", true), toast("Coins updated"), loadUsers()) : setMsg("ac-msg", d.error || "Failed", false);
+}
+
+let users = [];
+function renderUsers(){
+  const q = $("u-q").value.trim().toLowerCase();
+  const f = users.filter(u => !q || u.username.toLowerCase().includes(q));
+  $("u-body").innerHTML = f.length ? f.map(u => {
+    const n = esc(u.username), admin = u.username === "admin";
+    return '<tr><td><b>' + n + '</b> ' + (admin ? '<span class="badge b-v">admin</span>' : "") + '</td><td class="mono" style="color:var(--tx-gold)">' + num(u.credits) + '</td><td>' + (u.guilds || []).length + '</td><td>' + ago(u.created) + '</td><td><div class="acts">' +
+      '<button class="ib" title="Add coins" onclick="userCoins(\'' + n + '\',1)"><i class="fa-solid fa-plus"></i></button>' +
+      '<button class="ib" title="Set coins" onclick="userSetCoins(\'' + n + '\')"><i class="fa-solid fa-pen"></i></button>' +
+      '<button class="ib" title="Reset password" onclick="userPw(\'' + n + '\')"><i class="fa-solid fa-key"></i></button>' +
+      (admin ? "" : '<button class="ib d" title="Delete" onclick="userDel(\'' + n + '\')"><i class="fa-solid fa-trash"></i></button>') + '</div></td></tr>';
+  }).join("") : '<tr><td colspan="5"><div class="empty"><i class="fa-solid fa-users"></i>No users</div></td></tr>';
+}
+async function loadUsers(){ try{ const d = await api("/api/admin/users"); if(d.ok){ users = d.users || []; renderUsers(); } }catch(e){} }
+async function userCoins(username, amount){ const d = await api("/api/admin/credits/add", {username, amount}); d.ok ? (toast("+" + amount + " coin · balance " + num(d.new_balance)), loadUsers()) : toast(d.error || "Failed", false); }
+async function userSetCoins(username){ const v = await promptBox("Set coins", "New coin balance for " + username); if(v === null || v === "") return; const d = await api("/api/admin/user/action", {username, action:"set_credits", credits: Number(v)}); d.ok ? (toast("Balance set to " + num(d.new_balance)), loadUsers()) : toast(d.error || "Failed", false); }
+async function userPw(username){ const v = await promptBox("Reset password", "New password for " + username + " (min 4)"); if(!v) return; const d = await api("/api/admin/user/action", {username, action:"reset_password", password: v}); d.ok ? toast("Password updated") : toast(d.error || "Failed", false); }
+async function userDel(username){ if(!await confirmBox("Delete user?", username + " will be removed permanently.", "Delete", true)) return; const d = await api("/api/admin/user/action", {username, action:"delete_user"}); d.ok ? (toast("User deleted"), loadUsers()) : toast(d.error || "Failed", false); }
+function toggleNewUser(){ $("nu").classList.toggle("hidden"); }
+async function createUser(){
+  const username = $("nu-u").value.trim().toLowerCase(), password = $("nu-p").value.trim(), credits = Number($("nu-c").value || 0);
+  const d = await api("/api/admin/user/action", {username, action:"create_user", password, credits});
+  d.ok ? (setMsg("nu-msg", "User created", true), toast("User created"), $("nu-u").value = $("nu-p").value = "", loadUsers()) : setMsg("nu-msg", d.error || "Failed", false);
+}
+
+async function loadNotices(){
+  try{ const d = await api("/api/admin/notices"); if(!d.ok) return; const n = d.notices || [];
+    $("notices").innerHTML = n.length ? n.map(x => '<div class="notice"><div><b>' + esc(x.title) + '</b><span>' + esc(x.message) + '</span></div><button class="ib d" onclick="delNotice(\'' + esc(x.id) + '\')"><i class="fa-solid fa-trash"></i></button></div>').join("") : '<div class="empty"><i class="fa-solid fa-bullhorn"></i>No notices</div>';
+  }catch(e){}
+}
+async function createNotice(){ const title = $("nt-title").value.trim(), message = $("nt-msg").value.trim(); const d = await api("/api/admin/notice/create", {title, message}); d.ok ? (setMsg("nt-msg-out","Notice published",true), $("nt-title").value = $("nt-msg").value = "", toast("Notice published"), loadNotices()) : setMsg("nt-msg-out", d.error || "Failed", false); }
+async function delNotice(id){ await api("/api/admin/notice/dismiss", {id}); toast("Removed"); loadNotices(); }
+
+let engLoaded = false;
+async function loadEngine(){
+  if(engLoaded) return;
+  try{ const d = await api("/api/admin/settings"); if(!d.ok) return; engLoaded = true;
+    $("eng-conc").value = d.max_concurrent_matches; $("eng-idle").value = d.match_idle_timeout; $("eng-search").value = d.match_search_timeout; $("eng-ttl").value = d.token_cache_ttl; $("eng-delay").value = d.new_match_delay;
+  }catch(e){}
+}
+async function saveEngine(){
+  const d = await api("/api/admin/settings", {max_concurrent_matches:+$("eng-conc").value, match_idle_timeout:+$("eng-idle").value, match_search_timeout:+$("eng-search").value, token_cache_ttl:+$("eng-ttl").value, new_match_delay:+$("eng-delay").value});
+  d.ok ? (setMsg("eng-msg","Settings applied live",true), toast("Engine updated")) : setMsg("eng-msg", d.error || "Failed", false);
+}
+async function loadHistory(){
+  try{ const d = await api("/api/admin/history"); if(!d.ok) return; const h = d.history || [];
+    $("h-body").innerHTML = h.length ? h.map(x => '<tr><td><b>' + esc(x.username) + '</b></td><td class="mono">' + esc(x.guild_id) + '</td><td>' + esc(x.region) + '</td><td>' + esc(x.count) + '</td><td>' + ago(x.at) + '</td></tr>').join("") : '<tr><td colspan="5"><div class="empty"><i class="fa-solid fa-clock-rotate-left"></i>No launches yet</div></td></tr>';
+  }catch(e){}
+}
+async function bulk(action){
+  const danger = action === "clear_logs" || action === "restart_all" || action === "pause_all";
+  if(danger && !await confirmBox("Run \"" + action.replace("_"," ") + "\"?", "This affects every squad.", "Run", action === "clear_logs")) return;
+  const d = await api("/api/admin/bulk", {action}); d.ok ? toast("Done") : toast(d.error || "Failed", false); refresh(true);
+}
+
+async function refresh(force){
+  try{ const s = await api("/api/admin/stats"); if(s.ok) renderStats(s); else if(s.error === "Unauthorized"){ location.reload(); return; } }catch(e){}
+  if(cur === "overview"){ loadSquads(); loadLogs(); }
+  if(cur === "squads") loadSquads();
+  if(cur === "logs") loadLogs();
+  if(force){
+    if(cur === "coupons") loadCoupons();
+    if(cur === "verify") loadVerify(true);
+    if(cur === "users") loadUsers();
+    if(cur === "notices") loadNotices();
+    if(cur === "engine") loadEngine();
+    if(cur === "history") loadHistory();
+  } else if(cur === "users") loadUsers(); else if(cur === "coupons") loadCoupons(); else if(cur === "verify") loadVerify(false);
+  if(!teams.length && cur !== "squads" && cur !== "overview") loadSquads();
+}
+/* ---------------- verify (device keys + telegram bot) ---------------- */
+let VF = null;
+const vfShort = d => String(d || "").slice(0, 8) + "…";
+function vfStat(l, v, ic){ return '<div class="stat tx-card"><div class="ic" style="background:var(--tx-grad);color:#2a1a00"><i class="fa-solid ' + ic + '"></i></div><div class="l">' + l + '</div><div class="v">' + num(v) + '</div></div>'; }
+function vfSetChip(id, on, label){ const b = $(id); b.classList.toggle("on", !!on); b.textContent = label + (on ? ": ON" : ": OFF"); }
+const VF_LBL = {"vf-req":"Gate", "vf-ce":"Bot coupons", "vf-ag":"Auto-make coupons"};
+function vfToggle(id){ vfSetChip(id, !$(id).classList.contains("on"), VF_LBL[id]); }
+function readFileText(inp){ return new Promise((res, rej) => { const f = inp.files && inp.files[0]; if(!f) return rej(new Error("No file")); if(f.size > 5*1024*1024) return rej(new Error("File too big (max 5 MB)")); const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error("Cannot read file")); r.readAsText(f); }); }
+async function vfUpload(inp){
+  try{ const text = await readFileText(inp); const d = await api("/api/admin/verify/keys/add", {keys: text});
+    if(d.ok){ setMsg("vf-msg", "Uploaded: " + d.added + " new key(s)" + (d.skipped ? ", " + d.skipped + " duplicate(s) skipped" : ""), true); loadVerify(); } else setMsg("vf-msg", d.error || "Failed", false);
+  }catch(e){ setMsg("vf-msg", e.message || "Upload failed", false); } finally { inp.value = ""; } }
+async function cpUpload(inp){
+  try{ const text = await readFileText(inp);
+    const d = await api("/api/admin/verify/coupons/import", {coupons: text, credits: parseInt($("cp-up-credits").value) || 1, pool: $("cp-up-pool").classList.contains("on")});
+    if(d.ok){ setMsg("cp-up-msg", "Uploaded: " + d.added + " coupon(s)" + (d.skipped ? ", " + d.skipped + " duplicate(s) skipped" : ""), true); loadCoupons(); } else setMsg("cp-up-msg", d.error || "Failed", false);
+  }catch(e){ setMsg("cp-up-msg", e.message || "Upload failed", false); } finally { inp.value = ""; } }
+async function loadVerify(fill){
+  const d = await api("/api/admin/verify/overview"); if(!d.ok) return; VF = d;
+  const st = d.stats;
+  $("vf-stats").innerHTML = vfStat("Available keys", st.available, "fa-box") + vfStat("Issued (waiting)", st.issued, "fa-paper-plane") + vfStat("Verified devices", st.devices, "fa-mobile-screen") + vfStat("Coupons today", st.claims_today, "fa-ticket");
+  const b = d.bot;
+  $("vf-bot").innerHTML = b.running ? '<b style="color:var(--tx-green)">● Bot online</b> @' + esc(b.username) : (b.has_token ? '<b style="color:var(--tx-red)">● Bot offline</b> ' + esc(b.error || "") : '<b style="color:var(--tx-red)">● No bot token</b> — paste the token from @BotFather below and save.');
+  if(fill){
+    const s = d.settings;
+    $("vf-user").value = s.bot_username || ""; $("vf-site").value = s.site_url || "";
+    $("vf-cc").value = s.coupon_credits; $("vf-cl").value = s.coupon_daily_limit;
+    vfSetChip("vf-req", s.verify_required, "Gate"); vfSetChip("vf-ce", s.coupon_enabled, "Bot coupons"); vfSetChip("vf-ag", s.coupon_autogen !== false, "Auto-make coupons");
+  }
+  $("vf-n1").textContent = d.available.length + (st.available > d.available.length ? "+" : "");
+  const del = (fn, a) => '<button class="tx-btn sm danger" onclick="' + fn + '(\'' + esc(a) + '\')"><i class="fa-solid fa-trash"></i></button>';
+  $("vf-av").innerHTML = d.available.map(k => '<tr><td style="font-family:JetBrains Mono,monospace">' + esc(k) + '</td><td>' + del("vfDelKey", k) + '</td></tr>').join("") || '<tr><td colspan="2">No keys left — generate more.</td></tr>';
+  $("vf-is").innerHTML = d.issued.map(k => '<tr><td style="font-family:JetBrains Mono,monospace">' + esc(k.key) + '</td><td>' + esc(k.name || "") + ' <small>' + esc(k.tg_id) + '</small></td><td>' + ago(k.at) + '</td><td>' + del("vfDelIssued", k.key) + '</td></tr>').join("") || '<tr><td colspan="4">Nothing waiting.</td></tr>';
+  $("vf-dv").innerHTML = d.devices.map(x => '<tr><td style="font-family:JetBrains Mono,monospace">' + esc(vfShort(x.device)) + '</td><td>' + esc(x.tg_id || "manual") + '</td><td>' + esc(x.ip) + '</td><td>' + ago(x.at) + '</td><td>' + del("vfRevoke", x.device) + '</td></tr>').join("") || '<tr><td colspan="5">No verified devices yet.</td></tr>';
+  $("vf-tg").innerHTML = d.tg.map(x => '<tr><td>' + esc(x.name || "—") + (x.username ? ' <small>@' + esc(x.username) + '</small>' : '') + '<br><small>' + esc(x.tg_id) + '</small></td><td>' + (x.verified ? "✅" : "—") + '</td><td>' + x.claims_today + '</td><td><button class="tx-btn sm ghost" onclick="vfReset(\'' + esc(x.tg_id) + '\')">Reset</button></td></tr>').join("") || '<tr><td colspan="4">No Telegram users yet.</td></tr>';
+}
+async function vfAdd(){ const d = await api("/api/admin/verify/keys/add", {keys: $("vf-paste").value}); if(d.ok){ $("vf-paste").value = ""; setMsg("vf-msg", "Added " + d.added + " key(s)", true); loadVerify(); } else setMsg("vf-msg", d.error || "Failed", false); }
+async function vfGen(){ const d = await api("/api/admin/verify/keys/generate", {count: parseInt($("vf-gen").value) || 10}); if(d.ok){ setMsg("vf-msg", "Generated " + d.keys.length + " key(s) → token.txt", true); loadVerify(); } else setMsg("vf-msg", d.error || "Failed", false); }
+async function vfDelKey(k){ if(!await confirmBox("Delete key?", k, "Delete", true)) return; await api("/api/admin/verify/keys/delete", {scope:"available", key:k}); loadVerify(); }
+async function vfDelIssued(k){ if(!await confirmBox("Delete issued key?", k, "Delete", true)) return; await api("/api/admin/verify/keys/delete", {scope:"issued", key:k}); loadVerify(); }
+async function vfRevoke(dv){ if(!await confirmBox("Revoke device?", "It will have to verify again.", "Revoke", true)) return; await api("/api/admin/verify/device/revoke", {device:dv}); loadVerify(); }
+async function vfReset(t){ if(!await confirmBox("Reset Telegram user?", "They can get a new key.", "Reset", true)) return; await api("/api/admin/verify/tg/reset", {tg_id:t}); loadVerify(); }
+async function vfSave(){
+  const d = await api("/api/admin/verify/settings", {
+    bot_token: $("vf-token").value, bot_username: $("vf-user").value, site_url: $("vf-site").value,
+    coupon_credits: parseInt($("vf-cc").value) || 1, coupon_daily_limit: parseInt($("vf-cl").value) || 1,
+    verify_required: $("vf-req").classList.contains("on"), coupon_enabled: $("vf-ce").classList.contains("on"), coupon_autogen: $("vf-ag").classList.contains("on")});
+  if(d.ok){ $("vf-token").value = ""; toast("Saved"); loadVerify(true); } else toast(d.error || "Failed", false);
+}
+
+boot();
+</script>
+<script src="/assets/tynex-pro.js"></script>
+</body>
+</html>
