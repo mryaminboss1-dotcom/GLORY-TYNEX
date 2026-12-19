@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#04050a">
+<title>TYNEX GLORY (VIP) — Sign In</title>
+<link rel="icon" href="/assets/favicon.png?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<link rel="stylesheet" href="/assets/tynex.css">
+<link rel="stylesheet" href="/assets/tynex-pro.css">
+<style>
+body{display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
+.stage{width:100%;max-width:400px}
+.card{padding:28px 22px 22px;border-radius:28px;animation:cardIn .7s var(--tx-ease) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+
+/* header: logo + name, tidy & centered */
+.head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-bottom:22px}
+.emblem{position:relative;width:104px;height:104px;display:grid;place-items:center;perspective:700px}
+.emblem:before{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle,rgba(255,184,40,.35),transparent 70%);filter:blur(14px);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6;transform:scale(1.1)}}
+.emblem img{position:relative;z-index:2;width:100%;height:100%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.head h1{margin:2px 0 0;font:900 24px/1.1 Orbitron,sans-serif;letter-spacing:3px;color:#fff}
+.head h1 b{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.head p{margin:0;color:#8f96ab;font-size:12.5px}
+
+/* segmented tabs */
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:16px;background:rgba(0,0,0,.45);border:1px solid var(--tx-line);margin-bottom:18px;position:relative}
+.tab{position:relative;z-index:1;min-height:44px;border:0;border-radius:12px;background:transparent;color:#8a90a2;font:800 12px Inter;letter-spacing:1.6px;text-transform:uppercase;cursor:pointer;transition:color .25s}
+.tab.active{color:#2a1a00}
+.slider{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:12px;background:var(--gold-grad);box-shadow:0 8px 22px rgba(255,159,28,.35);transition:transform .35s var(--tx-ease)}
+.tabs[data-m="register"] .slider{transform:translateX(100%)}
+
+/* form */
+form{display:block}
+#confirm-field{display:none}
+.tx-field{margin-bottom:12px}
+.tx-field input{height:54px;border-radius:15px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:transparent;color:#7c8294;cursor:pointer;border-radius:12px}
+.eye:active{color:var(--tx-gold)}
+.tx-field.has-eye input{padding-right:50px}
+.err{min-height:20px;text-align:center;margin:2px 0 8px;color:var(--tx-red);font-size:12.5px;font-weight:700}
+.ok{color:var(--tx-green)}
+.go{width:100%}
+.note{display:none;margin:0 0 14px;padding:11px 13px;border-radius:14px;font-size:12px;line-height:1.55;color:#cfd3df;background:rgba(255,207,90,.07);border:1px solid rgba(255,207,90,.2)}
+.note i{color:var(--tx-gold);margin-right:6px}
+.tabs[data-m="register"]~form .note{display:block}
+
+/* footer: small, quiet admin link */
+.foot{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.admin-link{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--tx-line);background:rgba(255,255,255,.03);color:#9aa0b0;font:700 11px Inter;letter-spacing:1.6px;text-transform:uppercase;cursor:pointer}
+.admin-link i{color:var(--tx-gold)}
+.admin-link:active{background:rgba(255,255,255,.08)}
+.copy{color:#4f5568;font:700 9px Inter;letter-spacing:3px;text-transform:uppercase}
+
+/* admin modal */
+.modal-bg{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,3,7,.8);overflow-y:auto}
+.modal-bg.open{display:flex;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{width:100%;max-width:380px;padding:26px 22px 22px;border-radius:26px;animation:pop .4s var(--tx-ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.95)}to{opacity:1;transform:none}}
+.modal .mh{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.modal .mi{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:18px;color:#2a1a00;background:var(--gold-grad);box-shadow:0 8px 24px rgba(255,159,28,.4)}
+.modal h3{margin:0;font:900 15px Orbitron,sans-serif;letter-spacing:2px}
+.modal p{margin:0 0 16px;color:var(--tx-muted);font-size:12.5px}
+.modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+@media(max-width:380px){.head h1{font-size:20px}.card{padding:24px 16px 18px}}
+</style>
+</head>
+<body>
+<div class="tx-layer stage">
+  <div class="tx-card card" id="card">
+    <div class="head">
+      <div class="emblem"><img class="tx-logo" src="/assets/tynex-badge.png" alt="TYNEX"></div>
+      <h1>TYNEX <b>GLORY</b></h1>
+      <span class="tx-vip"><i class="fa-solid fa-crown"></i>VIP</span>
+      <p>Sign in to your control panel</p>
+    </div>
+
+    <div class="tabs" id="tabs" data-m="login">
+      <span class="slider"></span>
+      <button class="tab active" type="button" onclick="switchTab('login',this)">Login</button>
+      <button class="tab" type="button" onclick="switchTab('register',this)">Sign Up</button>
+    </div>
+
+    <form onsubmit="submitForm(event)" autocomplete="off">
+      <div class="note"><i class="fa-solid fa-coins"></i>New accounts start with <b>0 coins</b>. Redeem a coupon inside the panel to get coins. <b>1 coin = 1 squad (4 bots).</b></div>
+      <div class="tx-field"><i class="ic fa-solid fa-user"></i>
+        <input id="username" type="text" placeholder="Username" autocomplete="off" autocapitalize="none" required></div>
+      <div class="tx-field has-eye"><i class="ic fa-solid fa-lock"></i>
+        <input id="password" type="password" placeholder="Password" autocomplete="off" required>
+        <button class="eye" type="button" onclick="toggleEye('password',this)" aria-label="Show password"><i class="fa-solid fa-eye"></i></button></div>
+      <div class="tx-field has-eye" id="confirm-field"><i class="ic fa-solid fa-shield-halved"></i>
+        <input id="confirm" type="password" placeholder="Confirm Password" autocomplete="off">
+        <button class="eye" type="button" onclick="toggleEye('confirm',this)" aria-label="Show password"><i class="fa-solid fa-eye"></i></button></div>
+      <div id="err" class="err" role="alert"></div>
+      <button class="tx-btn go" type="submit" id="submit-btn"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
+    </form>
+
+    <div class="foot">
+      <button class="admin-link" type="button" onclick="openAdmin()"><i class="fa-solid fa-user-shield"></i> Admin access</button>
+      <div class="copy">TYNEX OFFICIAL · GLORY (VIP)</div>
+    </div>
+  </div>
+</div>
+
+<!-- Admin password modal -->
+<div class="modal-bg" id="admin-modal" onclick="if(event.target===this)closeAdmin()">
+  <div class="tx-card modal" role="dialog" aria-modal="true" aria-labelledby="am-t">
+    <div class="mh"><div class="mi"><i class="fa-solid fa-user-shield"></i></div><h3 id="am-t">ADMIN ACCESS</h3></div>
+    <p>Enter the admin password to open the control room.</p>
+    <form onsubmit="adminLogin(event)">
+      <div class="tx-field has-eye"><i class="ic fa-solid fa-key"></i>
+        <input id="admin-pw" type="password" placeholder="Admin password" autocomplete="off" required>
+        <button class="eye" type="button" onclick="toggleEye('admin-pw',this)" aria-label="Show password"><i class="fa-solid fa-eye"></i></button></div>
+      <div id="admin-err" class="err" role="alert"></div>
+      <div class="row">
+        <button class="tx-btn ghost" type="button" onclick="closeAdmin()">Cancel</button>
+        <button class="tx-btn" type="submit" id="admin-go"><i class="fa-solid fa-unlock"></i> Enter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/assets/tynex-fx.js"></script>
+<script>
+let mode = "login";
+const $ = id => document.getElementById(id);
+
+function switchTab(m, btn){
+  mode = m;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  btn.classList.add("active");
+  $("tabs").dataset.m = m;
+  $("submit-btn").innerHTML = m === "login"
+    ? '<i class="fa-solid fa-right-to-bracket"></i> Sign In'
+    : '<i class="fa-solid fa-user-plus"></i> Create Account';
+  $("confirm-field").style.display = m === "register" ? "block" : "none";
+  $("confirm").required = (m === "register");
+  $("err").innerText = ""; $("confirm").value = "";
+}
+function toggleEye(id, btn){
+  const i = $(id); const show = i.type === "password";
+  i.type = show ? "text" : "password";
+  btn.innerHTML = '<i class="fa-solid ' + (show ? 'fa-eye-slash' : 'fa-eye') + '"></i>';
+}
+async function post(url, body){
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+  return r.json();
+}
+async function submitForm(e){
+  e.preventDefault();
+  const username = $("username").value.trim();
+  const password = $("password").value;
+  const err = $("err"); err.className = "err"; err.innerText = "";
+  if(mode === "register" && password !== $("confirm").value){ err.innerText = "Passwords don't match"; return; }
+  const btn = $("submit-btn"); btn.disabled = true;
+  try{
+    const d = await post("/api/auth/" + mode, {username, password});
+    if(d.ok){
+      if(mode === "register"){
+        const d2 = await post("/api/auth/login", {username, password});
+        if(d2.ok){ location.href = "/dashboard"; return; }
+      } else { location.href = "/dashboard"; return; }
+    }
+    err.innerText = d.error || "Failed";
+  }catch(ex){ err.innerText = "Network error"; }
+  btn.disabled = false;
+}
+
+function openAdmin(){ $("admin-modal").classList.add("open"); $("admin-err").innerText=""; setTimeout(()=>$("admin-pw").focus(),80); }
+function closeAdmin(){ $("admin-modal").classList.remove("open"); $("admin-pw").value=""; }
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeAdmin(); });
+async function adminLogin(e){
+  e.preventDefault();
+  const err = $("admin-err"), btn = $("admin-go"); err.innerText = ""; btn.disabled = true;
+  try{
+    const d = await post("/api/admin/login", {password: $("admin-pw").value});
+    if(d.ok){ location.href = "/admin-panel"; return; }
+    err.innerText = d.error || "Wrong password";
+  }catch(ex){ err.innerText = "Network error"; }
+  btn.disabled = false;
+}
+</script>
+<script src="/assets/tynex-pro.js"></script>
+</body>
+</html>
