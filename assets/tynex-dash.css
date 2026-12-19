@@ -1,0 +1,82 @@
+/* ==========================================================================
+   TYNEX GLORY (VIP) — user panel theme layer (loaded after the base styles)
+   ========================================================================== */
+:root{
+  --bg:#05060a;--card:#0e101a;--line:rgba(255,255,255,.09);--line2:rgba(255,207,90,.28);
+  --gold:#ffd166;--gold2:#ff9f1c;--green:#34d399;--green2:#10b981;--red:#fb7185;
+  --text:#f5f2ea;--dim:#aab0c0;--muted:#7b8195;
+}
+html,body{background:#05060a!important;background-attachment:scroll!important;color:var(--tx-text,#f5f2ea)}
+body{position:relative}
+.topbar,.shell,.nav,.avatar-menu{position:relative;z-index:2}
+.topbar{position:sticky;z-index:100}
+.nav{position:fixed;z-index:100}
+.avatar-menu{position:fixed;z-index:300}
+
+/* ---- topbar / brand ---- */
+.topbar{background:rgba(7,8,14,.78)!important;border-bottom:1px solid rgba(255,207,90,.18)!important;
+  box-shadow:0 10px 40px rgba(0,0,0,.45)!important;padding-top:max(12px,env(safe-area-inset-top))!important}
+.tb-logo{width:42px!important;height:42px!important;border-radius:12px!important;background:radial-gradient(circle at 50% 40%,rgba(255,207,90,.22),rgba(255,255,255,.02) 70%)!important;
+  border:1px solid rgba(255,207,90,.35)!important;box-shadow:0 0 24px rgba(255,159,28,.28),inset 0 1px rgba(255,255,255,.12)!important;padding:5px;animation:txFloatLogo 4.5s ease-in-out infinite}
+.tb-logo img,.ch-avatar img,.gc-avatar img.guild-emblem,.gi-av img{object-fit:contain!important;object-position:center!important;padding:0!important;transform:none!important;background:transparent!important;filter:drop-shadow(0 0 8px rgba(255,207,90,.4))}
+@keyframes txFloatLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.tb-brand{font:900 15px Orbitron,Inter,sans-serif!important;letter-spacing:2.5px!important;color:#fff!important}
+.tb-brand span{background:linear-gradient(120deg,#ffe29a,#ffcf5a 40%,#ff9f1c);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}
+.tb-pill.pro-badge,.pro-badge{border-color:rgba(255,207,90,.55)!important;background:linear-gradient(120deg,#ffe29a,#ffcf5a 40%,#ff9f1c)!important;color:#2a1a00!important;
+  box-shadow:0 0 18px rgba(255,159,28,.45),inset 0 1px rgba(255,255,255,.6)!important;font-family:Orbitron,Inter,sans-serif!important;letter-spacing:2px!important}
+.pro-badge .pro-mark,.pro-badge span,.tb-pill.pro-badge i{color:#2a1a00!important;text-shadow:none!important}
+.tb-pill{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,207,90,.28)!important}
+.tb-pill i{color:var(--gold)!important}
+#credits-value{font-family:Orbitron,Inter,sans-serif;font-weight:800;color:var(--gold)}
+.tb-avatar{background:linear-gradient(135deg,#ffe29a,#ff9f1c)!important;color:#2a1a00!important}
+
+/* ---- cards: 3D glass + animated edge ---- */
+.card:not(.guild-card),.buy-banner{position:relative;border-radius:22px!important;
+  background:linear-gradient(160deg,rgba(24,27,42,.74),rgba(9,10,17,.88))!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+  box-shadow:0 26px 60px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.07)!important;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.card:not(.guild-card):before,.buy-banner:before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from var(--tx-ang,0deg),transparent 0 66%,rgba(255,207,90,.8) 80%,rgba(139,92,246,.6) 90%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:txSpin 8s linear infinite}
+.guild-card{border-radius:20px!important;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s!important}
+.guild-card:hover{transform:translateY(-3px);border-color:rgba(255,207,90,.4)!important;box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 30px rgba(255,207,90,.08)!important}
+.card-ic,.bb-ic{background:linear-gradient(135deg,#ffe29a,#ff9f1c)!important;color:#2a1a00!important;box-shadow:0 8px 22px rgba(255,159,28,.35)!important;border:0!important}
+.card-title,.bb-title{letter-spacing:.8px}
+
+/* ---- buy banner → "get coins" ---- */
+.buy-banner{cursor:pointer;overflow:hidden}
+.buy-banner:hover{transform:translateY(-2px);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 40px rgba(255,159,28,.14)!important}
+.bb-sub b{color:var(--gold)}
+
+/* ---- buttons / inputs ---- */
+.launch-btn,button.notice-btn,.lm-foot-btn:not(:disabled){background:linear-gradient(120deg,#ffe29a 0%,#ffcf5a 38%,#ff9f1c 100%)!important;color:#2a1a00!important;border:0!important;
+  box-shadow:0 12px 30px rgba(255,159,28,.3),inset 0 1px rgba(255,255,255,.6)!important;border-radius:14px!important;min-height:50px;height:auto!important;letter-spacing:1px!important;transition:transform .25s,box-shadow .25s,filter .25s}
+.launch-btn:hover:not(:disabled){transform:translateY(-2px) scale(1.01);box-shadow:0 18px 42px rgba(255,159,28,.45),inset 0 1px rgba(255,255,255,.7)!important;filter:brightness(1.05)}
+.launch-btn.insufficient{background:rgba(255,255,255,.05)!important;color:#9aa0b0!important;border:1px dashed rgba(255,207,90,.3)!important;box-shadow:none!important}
+.field input,.field select{border-radius:13px!important;height:48px!important;min-height:48px!important;background:rgba(5,6,12,.75)!important;border:1px solid rgba(255,255,255,.1)!important}
+.field input:focus,.field select:focus{border-color:#ffd166!important;box-shadow:0 0 0 4px rgba(255,207,90,.13),0 0 24px rgba(255,207,90,.08)!important}
+.field select{-webkit-appearance:none;appearance:none}
+.launch-footer .lf-cost,.lm-row .v.gold{color:#ffd166!important;background:rgba(255,207,90,.1)!important;border-color:rgba(255,207,90,.3)!important}
+.launch-footer .lf-note i,.launch-caption i{color:#ffd166!important}
+
+/* ---- bottom nav ---- */
+.nav{background:rgba(8,9,16,.86)!important;border-top:1px solid rgba(255,207,90,.2)!important;box-shadow:0 -14px 40px rgba(0,0,0,.5)!important}
+button.nav-btn{border-radius:14px!important;transition:.25s cubic-bezier(.2,.8,.2,1)}
+button.nav-btn.active{background:linear-gradient(120deg,#ffe29a,#ff9f1c)!important;color:#2a1a00!important;border-color:transparent!important;box-shadow:0 8px 22px rgba(255,159,28,.35)!important;text-shadow:none!important}
+button.nav-btn.active i{color:#2a1a00!important;filter:none!important}
+
+/* ---- accents that were teal/olive in older layers ---- */
+.gc-glory-bar .sum,.ch-big-glory .sub{color:#34d399!important}
+.launch-step.current span,.lm-st.active .lm-st-ic{background:linear-gradient(135deg,#ffe29a,#ff9f1c)!important;color:#2a1a00!important;border-color:transparent!important}
+.lm-bar i,.gc-thin-bar i,.premium-progress i{background:linear-gradient(90deg,#ff9f1c,#ffd166,#34d399)!important}
+.modal,.notice-modal,.launch-modal-box{border-radius:22px!important;border:1px solid rgba(255,207,90,.22)!important}
+.modal-bg,.notice-modal-bg,.premium-load,.jxe-pop-bg{background:rgba(2,3,7,.78)!important}
+button.jxe-pop-btn.ok{background:linear-gradient(120deg,#ffe29a,#ff9f1c)!important;color:#2a1a00!important}
+
+/* ---- page entrance ---- */
+.tab-page.active{animation:txPageIn .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes txPageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* heavy blur off on weak devices / reduced-motion */
+@media (prefers-reduced-motion:reduce){.tb-logo{animation:none}.card:not(.guild-card):before,.buy-banner:before{animation:none}}
